@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cena de Nochebuena 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pino: #1b3b2b;
+      --burdeos: #7a1c28;
+      --dorado: #c59b27;
+      --crema: #fbf8f1;
+    }
+    body {
+      background-color: var(--crema);
+      font-family: 'Inter', sans-serif;
+      color: #1f2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+    .safe-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabecera fija -->
+  <header class="sticky top-0 z-30 bg-[#1b3b2b] text-[#fbf8f1] shadow-md">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="font-serif-title text-xl font-bold tracking-tight flex items-center gap-2">
+          <span>🎄</span> Nochebuena 2026
+        </h1>
+        <p class="text-[11px] text-[#c59b27] uppercase tracking-wider font-medium">Organización familiar</p>
+      </div>
+      <div id="syncBadge" class="flex items-center gap-1.5 text-xs bg-white/10 px-2.5 py-1 rounded-full">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="syncText">Conectando...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-24 space-y-4">
+
+    <!-- ==================== PESTAÑA: INICIO ==================== -->
+    <section id="tab-inicio" class="tab-content space-y-4">
+      <!-- Cuenta atrás -->
+      <div class="bg-gradient-to-br from-[#7a1c28] to-[#56121b] text-white rounded-2xl p-5 shadow-lg text-center relative overflow-hidden">
+        <div class="text-xs uppercase tracking-widest text-[#f3d88b] font-semibold mb-1">Cuenta atrás para la cena</div>
+        <div class="text-xs text-white/80 mb-3">24 de diciembre de 2026 · 21:00 h</div>
+        <div id="countdown" class="grid grid-cols-4 gap-2 max-w-xs mx-auto">
+          <div class="bg-black/20 rounded-xl py-2"><div id="cd-days" class="text-2xl font-bold">--</div><div class="text-[10px] uppercase opacity-80">Días</div></div>
+          <div class="bg-black/20 rounded-xl py-2"><div id="cd-hours" class="text-2xl font-bold">--</div><div class="text-[10px] uppercase opacity-80">Horas</div></div>
+          <div class="bg-black/20 rounded-xl py-2"><div id="cd-mins" class="text-2xl font-bold">--</div><div class="text-[10px] uppercase opacity-80">Min</div></div>
+          <div class="bg-black/20 rounded-xl py-2"><div id="cd-secs" class="text-2xl font-bold">--</div><div class="text-[10px] uppercase opacity-80">Seg</div></div>
+        </div>
+      </div>
+
+      <!-- Resumen rápido -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-[#1b3b2b]/10 text-center">
+          <div id="stat-asistentes" class="text-2xl font-bold text-[#1b3b2b]">0</div>
+          <div class="text-[11px] text-gray-500 font-medium">Confirmados</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-[#1b3b2b]/10 text-center">
+          <div id="stat-platos" class="text-2xl font-bold text-[#7a1c28]">0/0</div>
+          <div class="text-[11px] text-gray-500 font-medium">Platos listos</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-[#1b3b2b]/10 text-center">
+          <div id="stat-sugerencias" class="text-2xl font-bold text-[#c59b27]">0</div>
+          <div class="text-[11px] text-gray-500 font-medium">Ideas</div>
+        </div>
+      </div>
+
+      <!-- Detalles editables del evento -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#1b3b2b]/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif-title text-lg font-bold text-[#1b3b2b]">📍 Detalles del encuentro</h2>
+          <button id="editEventBtn" class="text-xs font-semibold text-[#7a1c28] hover:underline">Editar</button>
+        </div>
+        <div id="eventView" class="text-sm space-y-1.5 text-gray-700">
+          <p><strong>Lugar:</strong> <span id="ev-lugar">Por confirmar</span></p>
+          <p><strong>Hora:</strong> <span id="ev-hora">21:00 h (picoteo desde las 20:30 h)</span></p>
+          <p><strong>Notas:</strong> <span id="ev-notas">¡Traed ganas de pasarlo bien y algún jersey navideño!</span></p>
+        </div>
+        <form id="eventForm" class="hidden space-y-2.5">
+          <input id="in-lugar" type="text" placeholder="Lugar (ej. Casa de los abuelos)" class="w-full text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          <input id="in-hora" type="text" placeholder="Hora" class="w-full text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          <textarea id="in-notas" rows="2" placeholder="Notas o indicaciones" class="w-full text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]"></textarea>
+          <div class="flex gap-2 justify-end">
+            <button type="button" id="cancelEventBtn" class="text-xs px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700">Cancelar</button>
+            <button type="submit" class="text-xs px-3 py-1.5 rounded-lg bg-[#1b3b2b] text-white font-medium">Guardar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Botón WhatsApp -->
+      <button id="copyWhatsappBtn" class="w-full bg-[#25D366] hover:bg-[#1fb858] active:scale-[0.99] transition text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
+        <span class="text-lg">💬</span> Copiar resumen para WhatsApp
+      </button>
+    </section>
+
+    <!-- ==================== PESTAÑA: ASISTENTES ==================== -->
+    <section id="tab-asistentes" class="tab-content hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#1b3b2b]/10">
+        <h2 class="font-serif-title text-lg font-bold text-[#1b3b2b] mb-3">Añadir asistente</h2>
+        <form id="asistenteForm" class="space-y-2.5">
+          <div class="grid grid-cols-3 gap-2">
+            <input id="as-nombre" required type="text" placeholder="Nombre o familia" class="col-span-2 text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+            <select id="as-tipo" class="text-sm border rounded-xl px-2 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]">
+              <option value="Adulto">Adulto</option>
+              <option value="Niño">Niño</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="as-estado" class="text-sm border rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]">
+              <option value="Confirmado">✅ Confirmado</option>
+              <option value="Pendiente">⏳ Pendiente</option>
+              <option value="No puede">❌ No puede</option>
+            </select>
+            <input id="as-alergias" type="text" placeholder="Alergias (opcional)" class="text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          </div>
+          <button type="submit" class="w-full bg-[#1b3b2b] text-white text-sm font-semibold py-2.5 rounded-xl hover:opacity-95">
+            + Guardar asistente
+          </button>
+        </form>
+      </div>
+
+      <div id="asistentesList" class="space-y-2"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA: MENÚ ==================== -->
+    <section id="tab-menu" class="tab-content hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#1b3b2b]/10">
+        <h2 class="font-serif-title text-lg font-bold text-[#1b3b2b] mb-3">Añadir plato o bebida</h2>
+        <form id="menuForm" class="space-y-2.5">
+          <input id="mn-nombre" required type="text" placeholder="Ej. Tabla de ibéricos, Cordero, Turrones..." class="w-full text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="mn-cat" class="text-sm border rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]">
+              <option value="Entrantes">🧀 Entrantes</option>
+              <option value="Principal">🍖 Principal</option>
+              <option value="Guarnición">🥗 Guarnición</option>
+              <option value="Postres">🍰 Postres</option>
+              <option value="Bebidas">🥂 Bebidas</option>
+            </select>
+            <input id="mn-resp" type="text" placeholder="¿Quién lo lleva?" class="text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          </div>
+          <button type="submit" class="w-full bg-[#7a1c28] text-white text-sm font-semibold py-2.5 rounded-xl hover:opacity-95">
+            + Añadir al menú
+          </button>
+        </form>
+      </div>
+
+      <div id="menuList" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA: SUGERENCIAS ==================== -->
+    <section id="tab-sugerencias" class="tab-content hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#1b3b2b]/10">
+        <h2 class="font-serif-title text-lg font-bold text-[#1b3b2b] mb-3">Proponer una idea</h2>
+        <form id="sugForm" class="space-y-2.5">
+          <input id="sg-titulo" required type="text" placeholder="Ej. Bingo musical navideño, Cóctel de bienvenida..." class="w-full text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="sg-cat" class="text-sm border rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]">
+              <option value="Comida / Bebida">🍽️ Comida / Bebida</option>
+              <option value="Canciones / Música">🎵 Canciones / Música</option>
+              <option value="Juegos / Dinámicas">🎲 Juegos / Dinámicas</option>
+              <option value="Otros">✨ Otros</option>
+            </select>
+            <input id="sg-autor" type="text" placeholder="Tu nombre" class="text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          </div>
+          <input id="sg-notas" type="text" placeholder="Detalles o enlace (opcional)" class="w-full text-sm border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b3b2b]" />
+          <button type="submit" class="w-full bg-[#c59b27] text-white text-sm font-semibold py-2.5 rounded-xl hover:opacity-95">
+            + Añadir sugerencia
+          </button>
+        </form>
+      </div>
+
+      <!-- Filtros y orden -->
+      <div class="flex items-center justify-between gap-2 overflow-x-auto pb-1">
+        <div id="sugFilters" class="flex gap-1.5 shrink-0">
+          <button data-filter="Todas" class="sug-filter px-3 py-1 rounded-full text-xs font-medium bg-[#1b3b2b] text-white">Todas</button>
+          <button data-filter="Comida / Bebida" class="sug-filter px-3 py-1 rounded-full text-xs font-medium bg-white border text-gray-600">🍽️ Comida</button>
+          <button data-filter="Canciones / Música" class="sug-filter px-3 py-1 rounded-full text-xs font-medium bg-white border text-gray-600">🎵 Música</button>
+          <button data-filter="Juegos / Dinámicas" class="sug-filter px-3 py-1 rounded-full text-xs font-medium bg-white border text-gray-600">🎲 Juegos</button>
+          <button data-filter="Otros" class="sug-filter px-3 py-1 rounded-full text-xs font-medium bg-white border text-gray-600">✨ Otros</button>
+        </div>
+        <select id="sugSort" class="text-xs border rounded-lg px-2 py-1 bg-white text-gray-700 shrink-0">
+          <option value="votos">Más votadas</option>
+          <option value="recientes">Recientes</option>
+        </select>
+      </div>
+
+      <div id="sugList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast de aviso -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#1b3b2b] text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- Navegación inferior -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-30 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+      <button data-tab="inicio" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[#7a1c28] font-semibold">
+        <span class="text-xl leading-none">🏠</span>
+        <span class="text-[11px]">Inicio</span>
+      </button>
+      <button data-tab="asistentes" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <span class="text-xl leading-none">👨‍👩‍👧‍👦</span>
+        <span class="text-[11px]">Asistentes</span>
+      </button>
+      <button data-tab="menu" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <span class="text-xl leading-none">🍽️</span>
+        <span class="text-[11px]">Menú</span>
+      </button>
+      <button data-tab="sugerencias" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <span class="text-xl leading-none">💡</span>
+        <span class="text-[11px]">Sugerencias</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Firebase & Lógica -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot,
+      collection, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC60G9lNSYUxP0NG2OfCJwMgyqe1saFjNc",
+      authDomain: "nochebuena26.firebaseapp.com",
+      projectId: "nochebuena26",
+      storageBucket: "nochebuena26.firebasestorage.app",
+      messagingSenderId: "481914168930",
+      appId: "1:481914168930:web:8cf3b61f6ba98b9d1cd33b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let clientId = localStorage.getItem("nb26_client_id");
+    if (!clientId) {
+      clientId = "u_" + Math.random().toString(36).slice(2, 11);
+      localStorage.setItem("nb26_client_id", clientId);
+    }
+
+    let state = {
+      evento: {
+        lugar: "Por confirmar",
+        hora: "21:00 h (picoteo desde las 20:30 h)",
+        notas: "¡Traed ganas de pasarlo bien y algún jersey navideño!"
+      },
+      asistentes: [],
+      menu: [],
+      sugerencias: []
+    };
+    let currentFilter = "Todas";
+    let currentSort = "votos";
+
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg) => {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      setTimeout(() => el.classList.add("opacity-0"), 2200);
+    };
+    const setSync = (status) => {
+      const dot = $("syncDot");
+      const text = $("syncText");
+      if (status === "ok") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        text.textContent = "En directo";
+      } else if (status === "saving") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-300 animate-pulse";
+        text.textContent = "Guardando...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-red-400";
+        text.textContent = "Sin conexión";
+      }
+    };
+    const escapeHtml = (str = "") =>
+      str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-content").forEach((s) => s.classList.add("hidden"));
+        $("tab-" + target).classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.remove("text-[#7a1c28]", "font-semibold");
+          b.classList.add("text-gray-500");
+        });
+        btn.classList.add("text-[#7a1c28]", "font-semibold");
+        btn.classList.remove("text-gray-500");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    const targetDate = new Date("2026-12-24T21:00:00+01:00").getTime();
+    function updateCountdown() {
+      const diff = targetDate - Date.now();
+      if (diff <= 0) {
+        $("cd-days").textContent = "0";
+        $("cd-hours").textContent = "0";
+        $("cd-mins").textContent = "0";
+        $("cd-secs").textContent = "0";
+        return;
+      }
+      $("cd-days").textContent = Math.floor(diff / 86400000);
+      $("cd-hours").textContent = Math.floor((diff % 86400000) / 3600000);
+      $("cd-mins").textContent = Math.floor((diff % 3600000) / 60000);
+      $("cd-secs").textContent = Math.floor((diff % 60000) / 1000);
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    const eventoRef = doc(db, "config", "evento");
+    onSnapshot(eventoRef, (snap) => {
+      if (snap.exists()) state.evento = { ...state.evento, ...snap.data() };
+      renderEvento();
+      setSync("ok");
+    }, () => setSync("err"));
+
+    onSnapshot(collection(db, "asistentes"), (snap) => {
+      state.asistentes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderAsistentes();
+      renderStats();
+      setSync("ok");
+    }, () => setSync("err"));
+
+    onSnapshot(collection(db, "menu"), (snap) => {
+      state.menu = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderMenu();
+      renderStats();
+      setSync("ok");
+    }, () => setSync("err"));
+
+    onSnapshot(collection(db, "sugerencias"), (snap) => {
+      state.sugerencias = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderSugerencias();
+      renderStats();
+      setSync("ok");
+    }, () => setSync("err"));
+
+    function renderStats() {
+      const conf = state.asistentes.filter((a) => a.estado === "Confirmado").length;
+      const listos = state.menu.filter((m) => m.responsable && m.responsable.trim() !== "").length;
+      $("stat-asistentes").textContent = conf;
+      $("stat-platos").textContent = `${listos}/${state.menu.length}`;
+      $("stat-sugerencias").textContent = state.sugerencias.length;
+    }
+
+    function renderEvento() {
+      $("ev-lugar").textContent = state.evento.lugar || "Por confirmar";
+      $("ev-hora").textContent = state.evento.hora || "21:00 h";
+      $("ev-notas").textContent = state.evento.notas || "";
+    }
+
+    function renderAsistentes() {
+      const container = $("asistentesList");
+      if (!state.asistentes.length) {
+        container.innerHTML = `<p class="text-center text-sm text-gray-400 py-6">Aún no hay asistentes. ¡Apunta al primero!</p>`;
+        return;
+      }
+      const sorted = [...state.asistentes].sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+      container.innerHTML = sorted.map((a) => {
+        const badgeColor = a.estado === "Confirmado"
+          ? "bg-emerald-100 text-emerald-800"
+          : a.estado === "Pendiente"
+            ? "bg-amber-100 text-amber-800"
+            : "bg-red-100 text-red-800";
+        return `
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-sm text-gray-80
