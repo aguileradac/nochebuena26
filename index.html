@@ -383,4 +383,246 @@
         return `
           <div class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center justify-between gap-2">
             <div>
-              <div class="font-semibold text-sm text-gray-80
+              <div class="font-semibold text-sm text-gray-800">${escapeHtml(a.nombre)} <span class="text-xs font-normal text-gray-400">· ${escapeHtml(a.tipo)}</span></div>
+              ${a.alergias ? `<div class="text-xs text-[#7a1c28] mt-0.5">⚠️ ${escapeHtml(a.alergias)}</div>` : ""}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${badgeColor}">${escapeHtml(a.estado)}</span>
+              <button data-del-as="${a.id}" class="text-gray-300 hover:text-red-500 text-sm px-1" title="Eliminar">✕</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll("[data-del-as]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          setSync("saving");
+          await deleteDoc(doc(db, "asistentes", btn.dataset.delAs));
+          toast("Asistente eliminado");
+        });
+      });
+    }
+
+    function renderMenu() {
+      const container = $("menuList");
+      if (!state.menu.length) {
+        container.innerHTML = `<p class="text-center text-sm text-gray-400 py-6">Aún no hay platos en el menú. ¡Añade el primero!</p>`;
+        return;
+      }
+      const cats = ["Entrantes", "Principal", "Guarnición", "Postres", "Bebidas"];
+      container.innerHTML = cats.map((cat) => {
+        const items = state.menu.filter((m) => m.categoria === cat);
+        if (!items.length) return "";
+        return `
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#1b3b2b] mb-2 px-1">${cat}</h3>
+            <div class="space-y-2">
+              ${items.map((m) => `
+                <div class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-medium text-sm text-gray-800">${escapeHtml(m.nombre)}</div>
+                    <div class="text-xs text-gray-500 mt-0.5">
+                      ${m.responsable ? `👤 ${escapeHtml(m.responsable)}` : `<span class="text-amber-600 font-medium">Sin asignar</span>`}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button data-edit-mn="${m.id}" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-lg">${m.responsable ? "Cambiar" : "Me encargo"}</button>
+                    <button data-del-mn="${m.id}" class="text-gray-300 hover:text-red-500 text-sm px-1">✕</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll("[data-edit-mn]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const item = state.menu.find((x) => x.id === btn.dataset.editMn);
+          const resp = prompt(`¿Quién se encarga de "${item.nombre}"?`, item.responsable || "");
+          if (resp === null) return;
+          setSync("saving");
+          await updateDoc(doc(db, "menu", item.id), { responsable: resp.trim() });
+          toast("Menú actualizado");
+        });
+      });
+
+      container.querySelectorAll("[data-del-mn]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          setSync("saving");
+          await deleteDoc(doc(db, "menu", btn.dataset.delMn));
+          toast("Plato eliminado");
+        });
+      });
+    }
+
+    function renderSugerencias() {
+      const container = $("sugList");
+      let items = [...state.sugerencias];
+      if (currentFilter !== "Todas") {
+        items = items.filter((s) => s.categoria === currentFilter);
+      }
+      if (currentSort === "votos") {
+        items.sort((a, b) => (b.votos?.length || 0) - (a.votos?.length || 0));
+      } else {
+        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      if (!items.length) {
+        container.innerHTML = `<p class="text-center text-sm text-gray-400 py-6">No hay sugerencias en esta categoría todavía.</p>`;
+        return;
+      }
+      container.innerHTML = items.map((s) => {
+        const votos = s.votos || [];
+        const voted = votos.includes(clientId);
+        return `
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-gray-100 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#fbf8f1] border border-[#c59b27]/40 text-[#1b3b2b]">${escapeHtml(s.categoria)}</span>
+                ${s.autor ? `<span class="text-[11px] text-gray-400">por ${escapeHtml(s.autor)}</span>` : ""}
+              </div>
+              <div class="font-semibold text-sm text-gray-800">${escapeHtml(s.titulo)}</div>
+              ${s.notas ? `<div class="text-xs text-gray-500 mt-1 break-words">${escapeHtml(s.notas)}</div>` : ""}
+            </div>
+            <div class="flex flex-col items-end gap-2 shrink-0">
+              <button data-vote-sg="${s.id}" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-full border transition ${voted ? "bg-[#7a1c28]/10 border-[#7a1c28]/30 text-[#7a1c28]" : "bg-gray-50 border-gray-200 text-gray-600"}">
+                <span>${voted ? "❤️" : "🤍"}</span> ${votos.length}
+              </button>
+              <button data-del-sg="${s.id}" class="text-gray-300 hover:text-red-500 text-xs px-1">Eliminar</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll("[data-vote-sg]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const item = state.sugerencias.find((x) => x.id === btn.dataset.voteSg);
+          const voted = (item.votos || []).includes(clientId);
+          setSync("saving");
+          await updateDoc(doc(db, "sugerencias", item.id), {
+            votos: voted ? arrayRemove(clientId) : arrayUnion(clientId)
+          });
+        });
+      });
+
+      container.querySelectorAll("[data-del-sg]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          setSync("saving");
+          await deleteDoc(doc(db, "sugerencias", btn.dataset.delSg));
+          toast("Sugerencia eliminada");
+        });
+      });
+    }
+
+    $("editEventBtn").addEventListener("click", () => {
+      $("in-lugar").value = state.evento.lugar || "";
+      $("in-hora").value = state.evento.hora || "";
+      $("in-notas").value = state.evento.notas || "";
+      $("eventView").classList.add("hidden");
+      $("eventForm").classList.remove("hidden");
+    });
+    $("cancelEventBtn").addEventListener("click", () => {
+      $("eventForm").classList.add("hidden");
+      $("eventView").classList.remove("hidden");
+    });
+    $("eventForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setSync("saving");
+      await setDoc(eventoRef, {
+        lugar: $("in-lugar").value.trim(),
+        hora: $("in-hora").value.trim(),
+        notas: $("in-notas").value.trim()
+      });
+      $("eventForm").classList.add("hidden");
+      $("eventView").classList.remove("hidden");
+      toast("Detalles guardados");
+    });
+
+    $("asistenteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setSync("saving");
+      await addDoc(collection(db, "asistentes"), {
+        nombre: $("as-nombre").value.trim(),
+        tipo: $("as-tipo").value,
+        estado: $("as-estado").value,
+        alergias: $("as-alergias").value.trim(),
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      toast("Asistente añadido");
+    });
+
+    $("menuForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setSync("saving");
+      await addDoc(collection(db, "menu"), {
+        nombre: $("mn-nombre").value.trim(),
+        categoria: $("mn-cat").value,
+        responsable: $("mn-resp").value.trim(),
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      toast("Plato añadido al menú");
+    });
+
+    $("sugForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setSync("saving");
+      await addDoc(collection(db, "sugerencias"), {
+        titulo: $("sg-titulo").value.trim(),
+        categoria: $("sg-cat").value,
+        autor: $("sg-autor").value.trim(),
+        notas: $("sg-notas").value.trim(),
+        votos: [clientId],
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      toast("Sugerencia añadida");
+    });
+
+    document.querySelectorAll(".sug-filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".sug-filter").forEach((b) => {
+          b.className = "sug-filter px-3 py-1 rounded-full text-xs font-medium bg-white border text-gray-600";
+        });
+        btn.className = "sug-filter px-3 py-1 rounded-full text-xs font-medium bg-[#1b3b2b] text-white";
+        renderSugerencias();
+      });
+    });
+    $("sugSort").addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      renderSugerencias();
+    });
+
+    $("copyWhatsappBtn").addEventListener("click", async () => {
+      const conf = state.asistentes.filter((a) => a.estado === "Confirmado").map((a) => a.nombre);
+      const menuLines = state.menu.map((m) => `• ${m.nombre} (${m.responsable || "sin asignar"})`);
+      const topSug = [...state.sugerencias]
+        .sort((a, b) => (b.votos?.length || 0) - (a.votos?.length || 0))
+        .slice(0, 5)
+        .map((s) => `• ${s.titulo} (${s.votos?.length || 0} ❤️)`);
+
+      const msg = [
+        `🎄 *CENA DE NOCHEBUENA 2026* 🎄`,
+        `📍 ${state.evento.lugar}`,
+        `🕘 ${state.evento.hora}`,
+        ``,
+        `👨‍👩‍👧‍👦 *Confirmados (${conf.length}):* ${conf.length ? conf.join(", ") : "Nadie aún"}`,
+        ``,
+        `🍽️ *Menú:*`,
+        menuLines.length ? menuLines.join("\n") : "• Por definir",
+        ``,
+        `💡 *Ideas destacadas:*`,
+        topSug.length ? topSug.join("\n") : "• Sin sugerencias aún",
+        ``,
+        `🔗 Abre la app para apuntarte y votar:`
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(msg);
+        toast("¡Resumen copiado para WhatsApp!");
+      } catch {
+        prompt("Copia este resumen:", msg);
+      }
+    });
+  </script>
+</body>
+</html>
